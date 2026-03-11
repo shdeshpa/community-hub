@@ -1,0 +1,130 @@
+# ===========================================
+# CommunityHub Configuration
+# ===========================================
+# Change providers here - no code changes needed!
+
+app:
+  name: CommunityHub
+  version: "1.0.0"
+  debug: true
+
+# -----------------------------------------
+# Speech-to-Text Configuration
+# Options: local_whisper | groq_whisper | openai_whisper
+# -----------------------------------------
+stt:
+  provider: local_whisper
+
+  providers:
+    local_whisper:
+      model: base  # tiny | base | small | medium | large-v3
+      device: auto  # auto | cpu | cuda | mps
+      language: en  # null for auto-detect
+
+    groq_whisper:
+      model: whisper-large-v3
+      language: en
+
+    openai_whisper:
+      model: whisper-1
+      language: en
+
+# -----------------------------------------
+# LLM Configuration
+# Options: ollama | groq | openai
+# -----------------------------------------
+llm:
+  provider: ollama
+
+  providers:
+    ollama:
+      model: qwen3:8b
+      base_url: ${OLLAMA_BASE_URL}
+      temperature: 0.7
+      timeout: 120
+
+    groq:
+      model: llama-3.1-70b-versatile
+      temperature: 0.7
+      timeout: 60
+
+    openai:
+      model: gpt-4o-mini
+      temperature: 0.7
+      timeout: 60
+
+# -----------------------------------------
+# Embeddings Configuration
+# Options: local | openai | ollama
+# -----------------------------------------
+embeddings:
+  provider: local
+
+  providers:
+    local:
+      model: all-MiniLM-L6-v2  # sentence-transformers
+
+    openai:
+      model: text-embedding-3-small
+
+    ollama:
+      model: bge-m3
+      base_url: ${OLLAMA_BASE_URL}
+
+# -----------------------------------------
+# Vector Store Configuration
+# -----------------------------------------
+vector_store:
+  provider: qdrant
+
+  qdrant:
+    url: ${QDRANT_URL}
+    collection_name: community_hub
+    vector_size: 384  # Matches all-MiniLM-L6-v2
+
+# -----------------------------------------
+# Database Configuration
+# -----------------------------------------
+database:
+  path: ${DATABASE_PATH}
+  echo: false  # SQL logging
+
+# -----------------------------------------
+# Agent Configuration
+# Override LLM provider per-agent if needed
+# -----------------------------------------
+agents:
+  intake_agent:
+    llm_provider: null  # null = use default llm.provider
+
+  matchmaker_agent:
+    llm_provider: null
+    use_rag: true
+    similarity_threshold: 0.7
+
+  insights_agent:
+    llm_provider: groq  # Use faster provider for reports
+
+  chat_agent:
+    llm_provider: null
+    memory_enabled: true
+    max_history: 10
+
+# -----------------------------------------
+# API Configuration
+# -----------------------------------------
+api:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://127.0.0.1:3000"
+
+# -----------------------------------------
+# UI Configuration
+# -----------------------------------------
+ui:
+  port: 3000
+  enable_audio: true
+  enable_agent_reasoning: true
+  theme: light
